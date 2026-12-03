@@ -402,7 +402,19 @@
     tutorial() {
       const BANNER = 'tutorial/index.html#1', LOGO = 'tutorial/index.html#0';
       const done = S.tutorialDone;
-      const KEYS = ['collected', 'select', 'edit', 'all', 'report'];
+      const KEYS = ['collected', 'select', 'edit', 'all', 'report', 'tour'];
+      // 리포트 둘러보기 (말풍선의 [다음]으로 넘김)
+      const TOUR = [
+        { sel: () => [q('.rp-tiles')], place: 'bottom', title: '리포트 ① 요약',
+          html: '점검한 이미지 중 <b>적합</b>(현재 alt 유지)과 <b>부적합</b>(수정 필요)의 개수, 그리고 <b>수정 전 준수율</b>이에요. 제안대로 고치면 모두 해결돼요.' },
+        { sel: () => [q('.rp-todo')], place: 'bottom', title: '리포트 ② 고쳐야 할 곳',
+          html: '사이트를 고칠 사람(개발팀·제작처)이 볼 목록이에요. <b>파일별로 몇 번째 줄</b>을 고치면 되는지 한눈에 보여 줘요.' },
+        { sel: () => [q('.rp-table .rp-diff')?.closest('tr')], place: 'top', title: '리포트 ③ 상세 결과',
+          html: '이미지마다 위치(파일·줄), 현재 alt, 판정, 근거와 함께 <b>수정 전(−)·수정 후(+) 코드</b>를 보여 줘요. 이대로 고치면 돼요.' },
+        { sel: () => [q('[data-act=export-html]'), q('[data-act=export-csv]')], place: 'bottom', title: '리포트 ④ 내보내기',
+          html: '리포트는 <b>HTML</b>이나 <b>엑셀(CSV)</b>로 내보내 팀에 공유할 수 있어요.' }
+      ];
+      if (typeof done.tourIdx !== 'number') done.tourIdx = 0;
       let tool = null;
       const q = (s) => document.querySelector(s);
       const byKey = (k) => tool && tool.s.items.find((x) => x.key === k);
@@ -444,8 +456,15 @@
           return { key: 'generate', els: [q('[data-act=generate]')], place: 'bottom', title: '리포트 만들기',
             html: '<b>[리포트 생성]</b>을 누르면 적용한 결과로 리포트 초안이 만들어집니다.' };
         },
+        tour: () => {
+          const i = Math.min(done.tourIdx, TOUR.length - 1);
+          const t = TOUR[i];
+          const last = i === TOUR.length - 1;
+          return { key: 'tour' + i, els: t.sel(), place: t.place, title: t.title,
+            html: `${t.html}<div class="cb-foot"><span class="muted small">${i + 1} / ${TOUR.length}</span><button class="btn small primary" data-coach="tour-next">${last ? '다 봤어요' : '다음'}</button></div>` };
+        },
         finish: () => ({ key: 'finish', els: [q('#nextBtn')], place: 'bottom', title: '연습 완료!',
-          html: '리포트에서 판정·근거·수정 제안과 내보내기 버튼을 둘러보세요.<br>다 봤다면 <b>[본 과제 안내로 →]</b>를 누르세요.' })
+          html: '사용법을 모두 익혔어요. <b>[본 과제 안내로 →]</b>를 누르세요.' })
       };
       const curKey = () => KEYS.find((k) => !done[k]) || 'finish';
 
@@ -478,6 +497,12 @@
         return st;
       });
       coach.onAction = (act) => {
+        if (act === 'tour-next') {
+          logEvent('tutorial:report_tour', { step: done.tourIdx + 1 });
+          if (done.tourIdx < TOUR.length - 1) { done.tourIdx++; persist(); }
+          else mark('tour');
+          return;
+        }
         if (act === 'fill') {
           const ta = q('[data-field=urls]');
           if (ta) { ta.value = TUTORIAL_URLS.join('\n'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -493,7 +518,7 @@
           if (type === 'select' && data.key === BANNER) mark('select');
           if (type === 'item_confirmed' && data.key === BANNER) { mark('select'); mark('edit'); }
           if (type === 'all_confirmed') { mark('select'); mark('edit'); mark('all'); }
-          if (type === 'report_generated') { KEYS.forEach((k) => (done[k] = true)); persist(); renderBar(); }
+          if (type === 'report_generated') { KEYS.filter((k) => k !== 'tour').forEach((k) => (done[k] = true)); done.tourIdx = 0; persist(); renderBar(); }
         }
       });
       renderBar();

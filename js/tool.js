@@ -988,7 +988,7 @@
           <div class="tile"><span>전체</span><b>${sum.total}</b></div>
           <div class="tile ok"><span>적합 (준수)</span><b>${sum.ok}</b></div>
           <div class="tile bad"><span>부적합 (수정 필요)</span><b>${sum.bad}</b></div>
-          <div class="tile"><span>준수율</span><b>${sum.rate}%</b></div>
+          <div class="tile"><span>수정 전 준수율</span><b>${sum.rate}%</b></div>
         </div>
         ${this.fixListHtml(rows)}
         <h4>상세 결과</h4>

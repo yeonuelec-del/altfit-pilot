@@ -242,6 +242,8 @@ table.matrix td { text-align: center; }
 .cb-title { font-size: 16px; font-weight: 800; margin: 2px 0 6px; }
 .cb-body { color: var(--ink2); }
 .cb-body .btn { margin-top: 10px; }
+.cb-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.cb-foot .btn { margin-top: 0; }
 .cb-url { margin-top: 8px; padding: 6px 10px; background: #f3f7f5; border-radius: 8px; }
 .cb-url code { background: none; padding: 0; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .coach-spot, .coach-bubble { transition: none; } .coach-spot::after { animation: none; } }
