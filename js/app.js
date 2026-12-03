@@ -759,12 +759,17 @@
   }
 
   // 연구자용: 하단 "처음부터 다시"
-  document.getElementById('resetLink').onclick = (e) => {
-    e.preventDefault();
-    if (confirm('진행 중인 내용을 모두 지우고 처음부터 시작할까요? (새 참여 번호가 발급됩니다)')) {
-      localStorage.removeItem(KEY); location.href = location.pathname;
-    }
-  };
+  // 참여자에게는 숨기고(중복 참여 방지), 개발용 모드에서만 보여 줌
+  const resetLink = document.getElementById('resetLink');
+  if (resetLink && sessionStorage.getItem('altfit_dev')) {
+    resetLink.hidden = false;
+    resetLink.onclick = (e) => {
+      e.preventDefault();
+      if (confirm('진행 중인 내용을 모두 지우고 처음부터 시작할까요? (새 참여 번호가 발급됩니다)')) {
+        localStorage.removeItem(KEY); location.href = location.pathname + '?dev=1';
+      }
+    };
+  }
 
   window.API.flush();
   enterStep();
