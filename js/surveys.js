@@ -14,7 +14,7 @@ window.SURVEYS = {
           { type: 'single', id: 'A0_gender', q: '성별을 선택해 주세요.', required: true,
             options: ['여성', '남성', '응답하지 않음'] },
           { type: 'single', id: 'A1', q: '현재 직무 또는 신분을 선택해 주세요.', required: true,
-            options: ['웹 퍼블리셔·프론트엔드 개발자', '그 밖의 개발자', '웹 접근성 점검 담당자', '기획·UX·디자인', '학생', '기타'], other: '기타' },
+            options: ['웹 퍼블리셔·프론트엔드 개발자', '그 밖의 개발자', '웹 접근성 점검 담당자', '기획·UX·디자인', '학부생', '대학원생', '기타'], other: '기타' },
           { type: 'single', id: 'A2', q: '웹페이지(HTML/CSS/JavaScript 등)를 직접 만들어 본 경험은 얼마나 됩니까?', required: true,
             options: ['없음', '1년 미만', '1년 이상~3년 미만', '3년 이상'] }
         ]

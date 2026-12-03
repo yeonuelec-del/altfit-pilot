@@ -1005,7 +1005,7 @@
       const pages = this.s.pages.map((p, pi) => {
         const rs = rows.filter((r) => r.it.pageIdx === pi);
         return `<h4 class="rp-page">${esc(p.title)} <span>${esc(p.url)}</span></h4>
-        <table class="rp-table"><thead><tr><th>No.</th><th>위치</th><th>현재 alt</th><th>판정</th><th>근거</th><th>수정 제안</th></tr></thead><tbody>
+        <table class="rp-table"><colgroup><col class="c-no"><col class="c-loc"><col class="c-alt"><col class="c-v"><col class="c-why"><col class="c-fix"></colgroup><thead><tr><th>No.</th><th>위치</th><th>현재 alt</th><th>판정</th><th>근거</th><th>수정 제안</th></tr></thead><tbody>
         ${rs.map((r) => `<tr>
           <td>${r.no}</td>
           <td class="rp-loc"><img src="${esc(r.it.src)}" alt="">${r.it.loc ? `<div class="rp-line">${esc(r.it.loc.file)} · <b>${r.it.loc.startLine}행</b></div>` : ''}<div>페이지 내 ${r.it.imgIndex + 1}번째 이미지${r.it.context.heading ? `<br><span>‘${esc(r.it.context.heading)}’ 영역</span>` : ''}${r.it.context.inLink ? '<br><span>링크 이미지</span>' : r.it.context.inButton ? '<br><span>버튼 이미지</span>' : ''}</div></td>

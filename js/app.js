@@ -679,20 +679,34 @@
   async function finish() {
     const btn = document.getElementById('nextBtn');
     if (btn) { btn.disabled = true; btn.textContent = '제출 중…'; }
+    // 제출 대기 안내 (화면 전체를 덮어 중복 클릭 방지)
+    const ov = document.createElement('div');
+    ov.className = 'submit-overlay';
+    ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-live', 'assertive');
+    ov.innerHTML = `<div class="submit-box"><span class="spin lg"></span>
+      <h3>응답을 제출하고 있어요</h3>
+      <p>완료 화면이 뜰 때까지 잠시 기다려 주세요!<br><span class="muted small">창을 닫거나 새로고침하지 말아 주세요.</span></p>
+      <div class="submit-count muted small" id="submitCount"></div></div>`;
+    document.body.appendChild(ov);
+    const cnt = ov.querySelector('#submitCount');
     S.timings.part4.end = Date.now();
     const final = buildFinal();
     S.submitted = true;
     persistNow();
+    const shownAt = Date.now();
     await window.API.save(S.pid, 'final', final).catch(() => {});
     // 앞선 단계 저장이 아직 전송 중일 수 있으니, 대기열이 빌 때까지 최대 30초 기다림
     if (window.API.hasServer()) {
       const until = Date.now() + 30000;
       while (window.API.pendingCount() && Date.now() < until) {
-        if (btn) btn.textContent = `저장 중… (${window.API.pendingCount()}건 남음)`;
+        cnt.textContent = `남은 전송 ${window.API.pendingCount()}건`;
         await new Promise((r) => setTimeout(r, 800));
         await window.API.flush();
       }
     }
+    // 너무 빨리 사라지면 깜빡이는 것처럼 보이므로 최소 0.8초는 보여 줌
+    await new Promise((r) => setTimeout(r, Math.max(0, 800 - (Date.now() - shownAt))));
+    ov.remove();
     S.step = STEPS.length - 1;
     persistNow();
     enterStep();

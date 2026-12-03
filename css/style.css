@@ -216,6 +216,14 @@ table.matrix td { text-align: center; }
 .taskbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px; }
 .url-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .url-inline code { font-size: 12px; }
+/* 제출 대기 안내 */
+.submit-overlay { position: fixed; inset: 0; z-index: 9700; background: rgba(245, 247, 246, .92); display: flex; align-items: center; justify-content: center; }
+.submit-box { text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px 36px; box-shadow: 0 14px 40px rgba(0,0,0,.12); }
+.submit-box h3 { margin: 14px 0 6px; font-size: 19px; }
+.submit-box p { margin: 0; color: var(--ink2); }
+.submit-count { margin-top: 10px; min-height: 18px; }
+.spin.lg { width: 34px; height: 34px; border-width: 3px; color: var(--brand2); }
+
 /* 확인 창 */
 .af-modal { position: fixed; inset: 0; z-index: 9600; background: rgba(15, 25, 22, .45); display: flex; align-items: center; justify-content: center; animation: modalIn .15s ease; }
 .af-modal-box { width: min(440px, calc(100vw - 32px)); background: #fff; border-radius: 14px; padding: 22px 24px 18px; box-shadow: 0 18px 50px rgba(0,0,0,.3); }

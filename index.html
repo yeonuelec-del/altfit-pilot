@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1.28">
+<link rel="stylesheet" href="css/style.css?v=1.31">
 <!-- 리포트 스타일: 화면 미리보기와 HTML 내보내기에 함께 사용 (내보낸 파일에서도 같은 글꼴이 나오도록 글꼴 정의 포함) -->
 <style id="report-css">
 @font-face { font-family: 'NanumBarunGothic'; font-weight: 400; font-display: swap; src: local('NanumBarunGothic'), local('나눔바른고딕'), url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumBarunGothic/NanumBarunGothicWeb.woff) format('woff'); }
@@ -28,16 +28,18 @@
 .rp-tiles .tile.ok b { color: #1a7f4b; } .rp-tiles .tile.bad b { color: #c9353b; } .rp-tiles .tile.warn b { color: #a86a00; }
 .rp-page { display: flex; gap: 10px; align-items: baseline; }
 .rp-page span { font-weight: 400; font-size: 12px; color: #8a9692; word-break: break-all; }
-.rp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.rp-table th { background: #f4f7f6; text-align: left; padding: 8px; border-bottom: 1px solid #d5ddda; white-space: nowrap; }
-.rp-table td { padding: 10px 8px; border-bottom: 1px solid #eef1f0; vertical-align: top; }
-.rp-table td:first-child { width: 32px; color: #8a9692; }
-.rp-loc { width: 170px; }
+/* 페이지마다 따로인 표도 칸 너비가 같도록 고정 */
+.rp-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.rp-table col.c-no { width: 40px; } .rp-table col.c-loc { width: 170px; } .rp-table col.c-alt { width: 14%; }
+.rp-table col.c-v { width: 84px; } .rp-table col.c-why { width: 27%; } .rp-table col.c-fix { width: auto; }
+.rp-table th { background: #f4f7f6; text-align: left; padding: 8px; border-bottom: 1px solid #d5ddda; white-space: nowrap; overflow: hidden; }
+.rp-table td { padding: 10px 8px; border-bottom: 1px solid #eef1f0; vertical-align: top; overflow-wrap: anywhere; }
+.rp-table td:first-child { color: #8a9692; }
 .rp-loc img { width: 150px; max-height: 90px; object-fit: contain; border: 1px solid #e3e8e6; border-radius: 6px; background: #fafafa; display: block; margin-bottom: 4px; }
 .rp-loc div, .rp-loc span { font-size: 12px; color: #5d6b67; }
 .rp-rule { font-size: 11px; color: #8a9692; margin-top: 4px; }
 .rp-line { font: 12px 'Nanum Gothic Coding', 'D2Coding', ui-monospace, Consolas, monospace; color: #1c2321; margin-bottom: 2px; }
-.rp-fix { min-width: 260px; }
+.rp-fix { min-width: 0; }
 .rp-fixline { font-size: 12px; color: #23408f; margin-bottom: 4px; }
 .rp-todo { margin: 6px 0 4px; padding: 12px 16px; border: 1px solid #c8d8ff; background: #f3f7ff; border-radius: 10px; font-size: 14px; }
 .rp-todo ul { margin: 8px 0 0; padding-left: 20px; }
@@ -72,7 +74,7 @@
   <span>AltFit 파일럿 · <span id="verLabel">v?</span></span>
   <a href="#" id="resetLink">처음부터 다시</a>
 </footer>
-<script src="js/config.js?v=1.28"></script>
+<script src="js/config.js?v=1.31"></script>
 <script>
 // 브라우저에 옛 파일이 남아 있으면 스스로 새로 받아 다시 불러오기 (한 번만 시도)
 (function () {
@@ -92,11 +94,11 @@
   }).catch(function () {});
 })();
 </script>
-<script src="js/fallback.js?v=1.28"></script>
-<script src="js/api.js?v=1.28"></script>
-<script src="js/survey.js?v=1.28"></script>
-<script src="js/surveys.js?v=1.28"></script>
-<script src="js/tool.js?v=1.28"></script>
-<script src="js/app.js?v=1.28"></script>
+<script src="js/fallback.js?v=1.31"></script>
+<script src="js/api.js?v=1.31"></script>
+<script src="js/survey.js?v=1.31"></script>
+<script src="js/surveys.js?v=1.31"></script>
+<script src="js/tool.js?v=1.31"></script>
+<script src="js/app.js?v=1.31"></script>
 </body>
 </html>

@@ -299,6 +299,40 @@ function appendObjects_(name, objs) {
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, header.length).setValues(rows);
 }
 
+// ---------------- 데이터 비우기 ----------------
+const DATA_TABS = ['responses', 'items', 'events', 'progress', 'ai_log'];
+
+// 시트를 열면 위쪽 메뉴에 "AltFit"이 생깁니다
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('AltFit')
+    .addItem('응답 데이터 모두 비우기', 'clearAllPilotData')
+    .addToUi();
+}
+
+// 파일럿이 만든 탭만 지웁니다 (다른 탭은 건드리지 않음). 지운 탭은 다음 응답이 들어오면 자동으로 다시 생깁니다.
+function clearAllPilotData() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const targets = DATA_TABS.map(function (n) { return ss.getSheetByName(n); }).filter(Boolean);
+  if (!targets.length) { notify_('지울 데이터 탭이 없습니다.'); return; }
+  const rows = targets.map(function (s) { return s.getName() + ' ' + Math.max(0, s.getLastRow() - 1) + '줄'; }).join(', ');
+  try {
+    const ui = SpreadsheetApp.getUi();
+    const ok = ui.alert('응답 데이터 모두 비우기', '다음 탭을 삭제합니다. 되돌릴 수 없어요.\n\n' + rows + '\n\n계속할까요?', ui.ButtonSet.OK_CANCEL);
+    if (ok !== ui.Button.OK) return;
+  } catch (e) { /* 편집기에서 실행하면 확인 창 없이 진행 */ }
+  // 시트에는 탭이 최소 1개 있어야 하므로, 다 지워질 상황이면 빈 탭을 먼저 하나 만들어 둠
+  if (ss.getSheets().length === targets.length) ss.insertSheet('시트1');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { targets.forEach(function (s) { ss.deleteSheet(s); }); } finally { lock.releaseLock(); }
+  notify_('삭제 완료: ' + rows);
+}
+
+function notify_(msg) {
+  Logger.log(msg);
+  try { SpreadsheetApp.getActiveSpreadsheet().toast(msg, 'AltFit', 6); } catch (e) { /* 무시 */ }
+}
+
 // 편집기에서 한 번 실행해 권한 승인 + 키 동작 확인용
 function testSetup() {
   const props = PropertiesService.getScriptProperties();
