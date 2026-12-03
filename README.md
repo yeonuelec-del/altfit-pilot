@@ -20,7 +20,7 @@ pilot/
 └─ apps-script/Code.gs   Google Apps Script 백엔드 (시트 저장 + Gemini API 프록시)
 ```
 
-## 참여자 흐름 (약 25~30분)
+## 참여자 흐름 (약 10~15분)
 
 | 단계 | 내용 | 설문지 V1.0 대응 |
 |---|---|---|

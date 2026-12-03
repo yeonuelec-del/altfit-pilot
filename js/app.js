@@ -300,12 +300,12 @@
         </div>
         ${small ? `<div class="callout warn">화면이 좁습니다. <b>PC(노트북) 브라우저</b>에서 창을 넓게 열고 진행해 주세요.</div>` : ''}
         <div class="card">
-          <h3>진행 순서 (약 25~30분)</h3>
+          <h3>진행 순서 (약 10~15분)</h3>
           <ol class="flow">
             <li><b>배경 설문</b> <span class="muted">약 1분</span></li>
-            <li><b>개념 안내와 사용법 익히기</b> — 짧은 연습 사이트로 도구 사용법을 익힙니다 <span class="muted">약 5분</span></li>
-            <li><b>본 과제</b> — 가상 도서관 사이트 3페이지의 대체 텍스트를 점검하고 리포트를 만듭니다 <span class="muted">약 10~15분</span></li>
-            <li><b>사용 후 설문</b> <span class="muted">약 7분</span></li>
+            <li><b>개념 안내와 사용법 익히기</b> — 짧은 연습 사이트로 도구 사용법을 익힙니다 <span class="muted">약 3분</span></li>
+            <li><b>본 과제</b> — 가상 도서관 사이트 3페이지의 대체 텍스트를 점검하고 리포트를 만듭니다 <span class="muted">약 5~7분</span></li>
+            <li><b>사용 후 설문</b> <span class="muted">약 3~4분</span></li>
           </ol>
           <p class="muted small">진행 상황은 이 브라우저에 자동 저장되므로, 새로고침하거나 창을 닫았다가 다시 열어도 이어서 할 수 있습니다.</p>
         </div>
