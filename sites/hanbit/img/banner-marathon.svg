@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#16325c"/><stop offset="1" stop-color="#2d6cb5"/></linearGradient></defs>
+<rect width="720" height="200" fill="url(#g)"/>
+<g fill="#ffffff" opacity="0.9"><circle cx="600" cy="40" r="3"/><circle cx="650" cy="80" r="2"/><circle cx="560" cy="120" r="2.5"/><circle cx="690" cy="150" r="3"/><circle cx="520" cy="30" r="2"/></g>
+<g transform="translate(560,70)"><rect x="0" y="20" width="50" height="70" rx="4" fill="#f2c14e"/><rect x="56" y="10" width="50" height="80" rx="4" fill="#e76f51"/><rect x="6" y="30" width="38" height="4" fill="#16325c"/><rect x="62" y="22" width="38" height="4" fill="#16325c"/></g>
+<text x="40" y="62" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#f2c14e" font-weight="700">한빛시립도서관 × 시민 독서 캠페인</text>
+<text x="40" y="112" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="40" font-weight="800" fill="#ffffff">2026 겨울 독서 마라톤</text>
+<text x="40" y="150" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" fill="#dbe7f7">기간 12.1(화) ~ 12.31(목) · 완주 시 기념품 증정</text>
+<rect x="40" y="164" width="150" height="26" rx="13" fill="#f2c14e"/>
+<text x="115" y="182" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="14" font-weight="700" fill="#16325c" text-anchor="middle">지금 참가 신청하기</text>
+</svg>

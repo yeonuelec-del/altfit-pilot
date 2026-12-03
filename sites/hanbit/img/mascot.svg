@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<rect width="240" height="240" fill="#fff6e8"/>
+<path d="M60 70 L78 30 L100 66 Z" fill="#f29c38"/><path d="M180 70 L162 30 L140 66 Z" fill="#f29c38"/>
+<ellipse cx="120" cy="110" rx="70" ry="60" fill="#f6ad55"/>
+<path d="M95 60 Q120 72 145 60" stroke="#d9822b" stroke-width="5" fill="none"/>
+<circle cx="95" cy="105" r="9" fill="#2d2d2d"/><circle cx="145" cy="105" r="9" fill="#2d2d2d"/>
+<circle cx="98" cy="102" r="3" fill="#ffffff"/><circle cx="148" cy="102" r="3" fill="#ffffff"/>
+<path d="M114 122 L126 122 L120 130 Z" fill="#e2556b"/>
+<path d="M120 130 Q110 140 100 134 M120 130 Q130 140 140 134" stroke="#2d2d2d" stroke-width="3" fill="none"/>
+<g stroke="#8a5a2b" stroke-width="2"><line x1="60" y1="118" x2="88" y2="122"/><line x1="60" y1="130" x2="88" y2="128"/><line x1="180" y1="118" x2="152" y2="122"/><line x1="180" y1="130" x2="152" y2="128"/></g>
+<rect x="70" y="160" width="100" height="56" rx="6" fill="#2f9c80"/><line x1="120" y1="160" x2="120" y2="216" stroke="#1f6f5c" stroke-width="3"/>
+<ellipse cx="72" cy="176" rx="14" ry="10" fill="#f6ad55"/><ellipse cx="168" cy="176" rx="14" ry="10" fill="#f6ad55"/>
+<text x="120" y="234" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="14" font-weight="700" fill="#8a5a2b" text-anchor="middle">한빛이</text>
+</svg>

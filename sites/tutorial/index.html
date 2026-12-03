@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새솔문화센터 - 홈</title>
+<link rel="stylesheet" href="../hanbit/site.css">
+<style>
+  .util { background: #2b1d4e; color: #cfc3ee; }
+  .gnb { background: #7c4dcc; } .gnb a:hover, .gnb a.on { background: #6a3db8; }
+  .search { border-color: #7c4dcc; } .search .txt-btn { background: #7c4dcc; }
+  .logo img { width: 200px; }
+  .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0 40px; }
+  .intro .box h2 { border-bottom-color: #2b1d4e; }
+</style>
+</head>
+<body>
+<div class="util"><div class="wrap">
+  <span>새솔시 문화재단</span>
+  <ul><li><a href="#">로그인</a></li><li><a href="#">회원가입</a></li></ul>
+</div></div>
+
+<header class="hd"><div class="wrap">
+  <a href="index.html" class="logo"><img src="img/logo.svg" alt="새솔문화센터" width="220" height="56"></a>
+  <form class="search" onsubmit="return false">
+    <input type="search" placeholder="공연·강좌 검색" aria-label="공연·강좌 검색">
+    <button type="submit" class="txt-btn">검색</button>
+  </form>
+</div></header>
+
+<nav class="gnb"><div class="wrap"><ul>
+  <li><a href="index.html" class="on">공연</a></li>
+  <li><a href="#">강좌</a></li>
+  <li><a href="#">대관</a></li>
+  <li><a href="#">센터 소개</a></li>
+</ul></div></nav>
+
+<main class="wrap">
+  <section class="main-visual">
+    <img src="img/banner-concert.svg" alt="이미지" width="640" height="180">
+  </section>
+  <div class="intro">
+    <section class="box">
+      <h2>공연 소식</h2>
+      <ul class="board">
+        <li><span>올해 마지막 시민 공연에 여러분을 초대합니다</span><time>2026.11.28</time></li>
+        <li><span>1월 신년 음악회 예매 오픈 안내</span><time>2026.11.20</time></li>
+      </ul>
+    </section>
+    <section class="box">
+      <h2>강좌 안내</h2>
+      <ul class="board">
+        <li><span>겨울 학기 생활 공예 강좌 수강생 모집</span><time>2026.11.15</time></li>
+        <li><span>시민 합창단 단원 모집</span><time>2026.11.10</time></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="ft"><div class="wrap">
+  <p>새솔시 문화로 10 새솔문화센터 · 012-000-0000</p>
+  <p class="pilot">※ 이 사이트는 AltFit 튜토리얼용 가상 사이트입니다.</p>
+</div></footer>
+</body>
+</html>

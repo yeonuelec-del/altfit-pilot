@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60">
+<rect width="240" height="60" fill="#ffffff"/>
+<g transform="translate(8,10)"><path d="M0 6 Q10 0 20 6 L20 40 Q10 34 0 40 Z" fill="#1f6f5c"/><path d="M22 6 Q32 0 42 6 L42 40 Q32 34 22 40 Z" fill="#2f9c80"/></g>
+<text x="60" y="30" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" font-weight="700" fill="#1f3b33">한빛시립도서관</text>
+<text x="60" y="48" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.5" fill="#5a7a70">HANBIT PUBLIC LIBRARY</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
+<rect width="480" height="300" fill="#ffffff"/>
+<text x="240" y="30" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" font-weight="700" fill="#1f3b33" text-anchor="middle">2026년 하반기 월별 대출 권수</text>
+<g stroke="#e5e5e5"><line x1="60" y1="190" x2="460" y2="190"/><line x1="60" y1="130" x2="460" y2="130"/><line x1="60" y1="70" x2="460" y2="70"/></g>
+<line x1="60" y1="250" x2="460" y2="250" stroke="#666" stroke-width="1.5"/>
+<line x1="60" y1="60" x2="60" y2="250" stroke="#666" stroke-width="1.5"/>
+<g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12" fill="#666" text-anchor="end"><text x="54" y="254">0</text><text x="54" y="194">2,000</text><text x="54" y="134">4,000</text><text x="54" y="74">6,000</text></g>
+<g fill="#2f9c80"><rect x="90" y="166" width="60" height="84"/><rect x="190" y="154" width="60" height="96"/><rect x="290" y="127" width="60" height="123"/><rect x="390" y="91" width="60" height="159" fill="#1f6f5c"/></g>
+<g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" fill="#333" text-anchor="middle"><text x="120" y="270">8월</text><text x="220" y="270">9월</text><text x="320" y="270">10월</text><text x="420" y="270">11월</text>
+<text x="120" y="160">2,800</text><text x="220" y="148">3,200</text><text x="320" y="121">4,100</text><text x="420" y="85" font-weight="700">5,300</text></g>
+</svg>

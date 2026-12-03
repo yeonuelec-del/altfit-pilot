@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220">
+<rect width="480" height="220" fill="#ffffff"/>
+<rect x="0" y="0" width="480" height="44" fill="#1f6f5c"/>
+<text x="240" y="29" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">이용 시간 안내</text>
+<g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="16" fill="#1f3b33">
+<rect x="20" y="58" width="440" height="40" fill="#f1f6f4"/><text x="40" y="84" font-weight="700">평일 (화~금)</text><text x="440" y="84" text-anchor="end">09:00 ~ 22:00</text>
+<text x="40" y="124" font-weight="700">주말 (토·일)</text><text x="440" y="124" text-anchor="end">09:00 ~ 18:00</text>
+<rect x="20" y="138" width="440" height="40" fill="#f1f6f4"/><text x="40" y="164" font-weight="700" fill="#e2556b">휴관일</text><text x="440" y="164" text-anchor="end" fill="#e2556b">매주 월요일 · 법정 공휴일</text>
+</g>
+<text x="240" y="204" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12" fill="#888" text-anchor="middle">※ 어린이실은 18:00까지 운영합니다.</text>
+</svg>

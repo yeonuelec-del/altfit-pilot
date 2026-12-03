@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AltFit 파일럿 테스트</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f5c'/%3E%3Ctext x='16' y='22' font-size='16' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EA%3C/text%3E%3C/svg%3E">
+<!-- ?v= 값은 수정 후 배포할 때마다 올려 주세요 (참여자 브라우저가 옛 파일을 쓰지 않도록) -->
+<link rel="stylesheet" href="css/style.css?v=1.14">
+<!-- 리포트 스타일: 화면 미리보기와 HTML 내보내기에 함께 사용 -->
+<style id="report-css">
+.rp { font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #1c2321; background: #fff; border: 1px solid #e3e8e6; border-radius: 12px; padding: 28px 32px; }
+.rp h3 { margin: 4px 0 0; font-size: 22px; }
+.rp h4 { margin: 24px 0 8px; font-size: 16px; }
+.rp-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #1c2321; padding-bottom: 14px; }
+.rp-kicker { font-size: 13px; color: #5d6b67; font-weight: 700; letter-spacing: .02em; }
+.rp-metaq { font-size: 13px; color: #5d6b67; text-align: right; line-height: 1.7; }
+.rp-item { margin: 14px 0; padding: 10px 14px; background: #f4f7f6; border-radius: 8px; font-size: 14px; }
+.rp-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.rp-tiles .tile { border: 1px solid #e3e8e6; border-radius: 10px; padding: 10px 14px; }
+.rp-tiles .tile span { display: block; font-size: 12px; color: #5d6b67; }
+.rp-tiles .tile b { font-size: 26px; }
+.rp-tiles .tile.ok b { color: #1a7f4b; } .rp-tiles .tile.bad b { color: #c9353b; } .rp-tiles .tile.warn b { color: #a86a00; }
+.rp-page { display: flex; gap: 10px; align-items: baseline; }
+.rp-page span { font-weight: 400; font-size: 12px; color: #8a9692; word-break: break-all; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rp-table th { background: #f4f7f6; text-align: left; padding: 8px; border-bottom: 1px solid #d5ddda; white-space: nowrap; }
+.rp-table td { padding: 10px 8px; border-bottom: 1px solid #eef1f0; vertical-align: top; }
+.rp-table td:first-child { width: 32px; color: #8a9692; }
+.rp-loc { width: 170px; }
+.rp-loc img { width: 150px; max-height: 90px; object-fit: contain; border: 1px solid #e3e8e6; border-radius: 6px; background: #fafafa; display: block; margin-bottom: 4px; }
+.rp-loc div, .rp-loc span { font-size: 12px; color: #5d6b67; }
+.rp-rule { font-size: 11px; color: #8a9692; margin-top: 4px; }
+.rp-memo { margin-top: 6px; font-size: 12px; color: #2d5bd1; }
+.rp code { background: #f1f3f2; padding: 1px 5px; border-radius: 4px; font-size: 12px; word-break: break-all; }
+.rp .none { color: #c9353b; font-style: normal; font-weight: 700; }
+.rp .muted { color: #8a9692; }
+.rp-foot { margin-top: 20px; font-size: 12px; color: #8a9692; }
+.rp .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.rp .badge.ok { background: #ddf3e6; color: #1a7f4b; } .rp .badge.bad { background: #fde2e2; color: #c9353b; } .rp .badge.warn { background: #fdf0d0; color: #946000; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">AltFit <span>파일럿 테스트</span></div>
+  <nav id="progress" class="progress" aria-label="진행 단계"></nav>
+</header>
+<main id="app" class="app"></main>
+<footer class="site-foot">
+  <span>HCI 프로젝트 · AltFit 파일럿 · <span id="verLabel">v?</span></span>
+  <a href="#" id="resetLink">처음부터 다시</a>
+</footer>
+<script src="js/config.js?v=1.14"></script>
+<script>
+// 브라우저에 옛 파일이 남아 있으면 스스로 새로 받아 다시 불러오기 (한 번만 시도)
+(function () {
+  var loaded = window.PILOT_CONFIG && window.PILOT_CONFIG.VERSION;
+  document.getElementById('verLabel').textContent = loaded || 'v?';
+  fetch('js/config.js?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = t.match(/VERSION:\s*'([^']+)'/);
+    if (!m || m[1] === loaded || sessionStorage.getItem('altfit_refreshed') === m[1]) return;
+    sessionStorage.setItem('altfit_refreshed', m[1]);
+    var urls = ['./', 'index.html'];
+    document.querySelectorAll('script[src], link[rel=stylesheet]').forEach(function (el) {
+      var u = el.getAttribute('src') || el.getAttribute('href');
+      urls.push(u, u.split('?')[0]);
+    });
+    Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); }))
+      .then(function () { location.reload(); });
+  }).catch(function () {});
+})();
+</script>
+<script src="js/fallback.js?v=1.14"></script>
+<script src="js/api.js?v=1.14"></script>
+<script src="js/survey.js?v=1.14"></script>
+<script src="js/surveys.js?v=1.14"></script>
+<script src="js/tool.js?v=1.14"></script>
+<script src="js/app.js?v=1.14"></script>
+</body>
+</html>

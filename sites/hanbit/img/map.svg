@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#eef3ea"/>
+<g fill="#ffffff" stroke="#d0d7cc" stroke-width="2"><rect x="0" y="140" width="480" height="34"/><rect x="210" y="0" width="34" height="320"/></g>
+<text x="40" y="162" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12" fill="#888">한빛대로</text>
+<text x="252" y="300" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12" fill="#888">시청로</text>
+<rect x="60" y="190" width="110" height="60" rx="6" fill="#7a8bd1"/>
+<text x="115" y="218" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">한빛역</text>
+<text x="115" y="238" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">2호선</text>
+<circle cx="168" cy="190" r="13" fill="#f2c14e"/><text x="168" y="195" font-family="Arial" font-size="13" font-weight="700" fill="#333" text-anchor="middle">2</text>
+<rect x="300" y="40" width="130" height="80" rx="6" fill="#2f9c80"/>
+<text x="365" y="86" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">한빛시립도서관</text>
+<path d="M365 6 c-12 0 -20 8 -20 19 c0 14 20 30 20 30 s20 -16 20 -30 c0 -11 -8 -19 -20 -19 z" fill="#e2556b"/>
+<path d="M168 178 L168 157 L270 157 L270 120 L300 100" stroke="#e2556b" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
+<rect x="250" y="200" width="200" height="40" rx="20" fill="#ffffff" stroke="#e2556b" stroke-width="2"/>
+<text x="350" y="226" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="14" font-weight="700" fill="#e2556b" text-anchor="middle">2번 출구에서 도보 5분</text>
+</svg>
