@@ -77,6 +77,7 @@
 
   function enterStep() {
     if (activeCoach) activeCoach.destroy();
+    document.querySelectorAll('.af-modal').forEach((m) => m.remove());
     const id = STEPS[S.step].id;
     S.timings[id] = S.timings[id] || {};
     if (!S.timings[id].start) S.timings[id].start = Date.now();
@@ -294,7 +295,7 @@
       const small = innerWidth < 1000;
       $app.innerHTML = `<div class="page narrow">
         <div class="hero">
-          <div class="kicker">HCI 프로젝트 파일럿 테스트</div>
+          <div class="kicker">파일럿 테스트</div>
           <h1>AltFit 사용성 파일럿 테스트</h1>
           <p class="lead">AI가 이미지 대체 텍스트의 적절성을 판정하고 점검 리포트 초안을 만들어 주는 도구 <b>AltFit</b>을 직접 써 보고 의견을 들려주세요.</p>
         </div>

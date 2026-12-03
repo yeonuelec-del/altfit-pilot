@@ -558,6 +558,42 @@
       }
     }
 
+    goToReport() {
+      this.leaveItem();
+      if (this.s.reportUnlocked) this.goto('report');
+      else this.emit('request_report', {});
+    }
+
+    confirmToReport() {
+      const c = this.counts();
+      const fix = this.s.items.filter((i) => i.review?.verdict === '부적합').length;
+      const m = document.createElement('div');
+      m.className = 'af-modal';
+      m.innerHTML = `<div class="af-modal-box" role="dialog" aria-modal="true" aria-labelledby="afModalTitle">
+        <h3 id="afModalTitle">검토를 마칠까요?</h3>
+        <p>${c.all}개 이미지를 모두 확정했어요 <span class="muted">(유지 ${c.all - fix} · 수정 ${fix})</span>.</p>
+        <p>리포트 단계로 넘어가면 짧은 설문 뒤 리포트를 만들게 되고, <b>검토 화면으로는 돌아올 수 없어요.</b></p>
+        <div class="af-modal-actions">
+          <button class="btn ghost" data-act="cancel-report">계속 검토하기</button>
+          <button class="btn finish" data-act="confirm-report">리포트 단계로 →</button>
+        </div></div>`;
+      m.addEventListener('click', (e) => {
+        if (e.target === m) return this.closeModal('cancel');
+        this.onClick(e);
+      });
+      m.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.closeModal('cancel'); });
+      document.body.appendChild(m);
+      this.modal = m;
+      m.querySelector('[data-act=confirm-report]').focus();
+      this.emit('report_confirm', { action: 'open' });
+    }
+
+    closeModal(action) {
+      if (!this.modal) return;
+      this.modal.remove(); this.modal = null;
+      this.emit('report_confirm', { action });
+    }
+
     clearFocus(via) {
       if (!this.s.focus) return;
       this.s.focus = false;
@@ -603,10 +639,12 @@
       else if (act === 'bulk') this.bulkApprove();
       else if (act === 'to-report') {
         if (!this.allConfirmed()) return;
-        this.leaveItem();
-        if (this.s.reportUnlocked) this.goto('report');
-        else this.emit('request_report', {});
+        // 본 과제(리포트로 넘어가면 돌아올 수 없음)에서는 한 번 확인
+        if (this.o.gateReport && !this.s.reportUnlocked) return this.confirmToReport();
+        this.goToReport();
       }
+      else if (act === 'confirm-report') { this.closeModal('ok'); this.goToReport(); }
+      else if (act === 'cancel-report') this.closeModal('cancel');
       else if (act === 'generate') this.generateReport();
       else if (act === 'export-html') this.exportHtml();
       else if (act === 'export-csv') this.exportCsv();
