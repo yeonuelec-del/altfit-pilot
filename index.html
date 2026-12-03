@@ -6,10 +6,15 @@
 <title>AltFit 파일럿 테스트</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f5c'/%3E%3Ctext x='16' y='22' font-size='16' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EA%3C/text%3E%3C/svg%3E">
 <!-- ?v= 값은 수정 후 배포할 때마다 올려 주세요 (참여자 브라우저가 옛 파일을 쓰지 않도록) -->
-<link rel="stylesheet" href="css/style.css?v=1.14">
-<!-- 리포트 스타일: 화면 미리보기와 HTML 내보내기에 함께 사용 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css?v=1.23">
+<!-- 리포트 스타일: 화면 미리보기와 HTML 내보내기에 함께 사용 (내보낸 파일에서도 같은 글꼴이 나오도록 글꼴 정의 포함) -->
 <style id="report-css">
-.rp { font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #1c2321; background: #fff; border: 1px solid #e3e8e6; border-radius: 12px; padding: 28px 32px; }
+@font-face { font-family: 'NanumBarunGothic'; font-weight: 400; font-display: swap; src: local('NanumBarunGothic'), local('나눔바른고딕'), url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumBarunGothic/NanumBarunGothicWeb.woff) format('woff'); }
+@font-face { font-family: 'NanumBarunGothic'; font-weight: 600 900; font-display: swap; src: local('NanumBarunGothicBold'), local('나눔바른고딕 Bold'), url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumBarunGothic/NanumBarunGothicWebBold.woff) format('woff'); }
+.rp { font-family: 'NanumBarunGothic', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #1c2321; background: #fff; border: 1px solid #e3e8e6; border-radius: 12px; padding: 28px 32px; }
 .rp h3 { margin: 4px 0 0; font-size: 22px; }
 .rp h4 { margin: 24px 0 8px; font-size: 16px; }
 .rp-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #1c2321; padding-bottom: 14px; }
@@ -31,6 +36,23 @@
 .rp-loc img { width: 150px; max-height: 90px; object-fit: contain; border: 1px solid #e3e8e6; border-radius: 6px; background: #fafafa; display: block; margin-bottom: 4px; }
 .rp-loc div, .rp-loc span { font-size: 12px; color: #5d6b67; }
 .rp-rule { font-size: 11px; color: #8a9692; margin-top: 4px; }
+.rp-line { font: 12px 'Nanum Gothic Coding', 'D2Coding', ui-monospace, Consolas, monospace; color: #1c2321; margin-bottom: 2px; }
+.rp-fix { min-width: 260px; }
+.rp-fixline { font-size: 12px; color: #23408f; margin-bottom: 4px; }
+.rp-todo { margin: 6px 0 4px; padding: 12px 16px; border: 1px solid #c8d8ff; background: #f3f7ff; border-radius: 10px; font-size: 14px; }
+.rp-todo ul { margin: 8px 0 0; padding-left: 20px; }
+.rp-todo li { margin: 3px 0; }
+.rp-todo code { background: #fff; }
+.rp-todo .muted { color: #6b7a76; font-weight: 400; }
+.rp-diff { border: 1px solid #e3e8e6; border-radius: 6px; overflow: hidden; font: 11px/1.5 'Nanum Gothic Coding', 'D2Coding', ui-monospace, Consolas, monospace; }
+.rp-diff > div { display: flex; gap: 6px; padding: 4px 6px; word-break: break-all; }
+.rp-diff > div > span:first-child { flex: none; font-weight: 800; }
+.rp-diff .dc { flex: 1; min-width: 0; }
+.rp-diff .del { background: #fdecec; color: #8a2a2e; }
+.rp-diff .add { background: #e8f0ff; color: #23408f; }
+.rp-diff mark.alt { color: inherit; border-radius: 3px; padding: 0 2px; }
+.rp-diff .del mark.alt { background: #f8c9cb; text-decoration: line-through; }
+.rp-diff .add mark.alt { background: #c8d8ff; font-weight: 700; }
 .rp-memo { margin-top: 6px; font-size: 12px; color: #2d5bd1; }
 .rp code { background: #f1f3f2; padding: 1px 5px; border-radius: 4px; font-size: 12px; word-break: break-all; }
 .rp .none { color: #c9353b; font-style: normal; font-weight: 700; }
@@ -50,7 +72,7 @@
   <span>HCI 프로젝트 · AltFit 파일럿 · <span id="verLabel">v?</span></span>
   <a href="#" id="resetLink">처음부터 다시</a>
 </footer>
-<script src="js/config.js?v=1.14"></script>
+<script src="js/config.js?v=1.23"></script>
 <script>
 // 브라우저에 옛 파일이 남아 있으면 스스로 새로 받아 다시 불러오기 (한 번만 시도)
 (function () {
@@ -70,11 +92,11 @@
   }).catch(function () {});
 })();
 </script>
-<script src="js/fallback.js?v=1.14"></script>
-<script src="js/api.js?v=1.14"></script>
-<script src="js/survey.js?v=1.14"></script>
-<script src="js/surveys.js?v=1.14"></script>
-<script src="js/tool.js?v=1.14"></script>
-<script src="js/app.js?v=1.14"></script>
+<script src="js/fallback.js?v=1.23"></script>
+<script src="js/api.js?v=1.23"></script>
+<script src="js/survey.js?v=1.23"></script>
+<script src="js/surveys.js?v=1.23"></script>
+<script src="js/tool.js?v=1.23"></script>
+<script src="js/app.js?v=1.23"></script>
 </body>
 </html>

@@ -24,6 +24,17 @@
   const SITE_BASE = new URL('sites/', location.href).href;
   const TUTORIAL_URLS = [SITE_BASE + 'tutorial/index.html'];
   const MAIN_URLS = ['index.html', 'program.html', 'guide.html'].map((f) => SITE_BASE + 'hanbit/' + f);
+  // 파일럿에서는 점검 대상을 고정 (주소 입력·복사 과정 없음)
+  const TUTORIAL_TARGET = {
+    site: '새솔문화센터 (연습용 가상 사이트)',
+    note: '연습에서는 아래 사이트를 점검합니다. 대상이 정해져 있으니 [수집·판정 시작]만 누르면 됩니다.',
+    pages: [{ name: '홈', url: TUTORIAL_URLS[0] }]
+  };
+  const MAIN_TARGET = {
+    site: '한빛시립도서관 (가상 사이트)',
+    note: '이번 과제에서는 아래 3개 페이지를 점검합니다. 대상이 정해져 있으니 주소를 입력할 필요 없이 [수집·판정 시작]만 누르면 됩니다.',
+    pages: [{ name: '홈', url: MAIN_URLS[0] }, { name: '프로그램', url: MAIN_URLS[1] }, { name: '이용안내', url: MAIN_URLS[2] }]
+  };
 
   // ---------- 상태 ----------
   const params = new URLSearchParams(location.search);
@@ -400,12 +411,10 @@
       // 단계마다 "지금 밝힐 곳 + 말풍선 내용"을 현재 화면 상태에서 계산
       const STEPS = {
         collected: () => {
-          const ta = q('[data-field=urls]');
-          if (!ta) return null;
-          if (!ta.value.trim()) return { key: 'fill', els: [ta], place: 'bottom', title: '주소를 넣고 수집하기',
-            html: `점검할 페이지 주소를 넣는 칸이에요. 연습용 주소를 넣어 볼게요.<div class="cb-url"><code>${esc(TUTORIAL_URLS[0])}</code></div><button class="btn small primary" data-coach="fill">입력칸에 넣기</button>` };
-          return { key: 'collect', els: [q('[data-act=collect]')], place: 'bottom', title: '주소를 넣고 수집하기',
-            html: '이제 <b>[수집·판정 시작]</b>을 누르세요. 페이지의 이미지와 현재 alt를 모은 뒤 AI가 판정합니다.' };
+          const btn = q('[data-act=collect]');
+          if (!btn) return null;
+          return { key: 'collect', els: [q('.target-box'), btn], place: 'bottom', title: '수집하기',
+            html: '점검할 연습용 사이트가 정해져 있어요. <b>[수집·판정 시작]</b>을 누르면 페이지의 이미지와 현재 alt를 모은 뒤 AI가 판정합니다.' };
         },
         select: () => {
           const it = byKey(BANNER);
@@ -419,18 +428,18 @@
           const it = byKey(BANNER);
           if (tool.s.currentId !== it.id) return { key: 'reselect', els: [cardOf(it)], place: 'right', title: '공연 배너 다시 고르기',
             html: '공연 배너를 다시 선택해 주세요. (목록 카드나 페이지 위 배너를 누르면 됩니다)' };
-          return { key: 'edit', els: [q('.af-ai'), q('.af-form')], scrollTo: q('.af-ai'), place: 'left', title: '고쳐서 적용하기',
-            html: 'AI의 <b>근거</b>를 읽어 보세요. 아래 <b>적용할 대체 텍스트</b> 칸에는 AI 제안이 들어 있어요.<br><br>문장을 원하는 대로 조금 고친 뒤 <b>[적용하기]</b>를 누르세요.' };
+          return { key: 'edit', els: [q('.af-ai'), q('.af-form'), q('.af-form-actions')], scrollTo: q('.af-ai'), place: 'left', title: '고쳐서 적용하기',
+            html: 'AI의 <b>근거</b>를 읽어 보세요. 아래 <b>적용할 대체 텍스트</b> 칸에는 AI 제안이 들어 있어요.<br><br>문장을 원하는 대로 조금 고쳐 보세요. 바로 아래에서 <b>코드의 수정 전(−)·수정 후(+)</b>가 함께 바뀌어요. 다 됐으면 <b>[적용하기]</b>를 누르세요.' };
         },
         all: () => {
           const it = byKey(LOGO);
           if (tool.s.currentId !== it.id) return { key: 'go-next', els: [q('[data-act=next]')], place: 'left', title: '다음 이미지로',
             html: '적용됐어요! <b>[다음 →]</b>을 누르면 아직 적용하지 않은 다음 이미지로 넘어가요.' };
-          return { key: 'apply-logo', els: [q('.af-form')], scrollTo: q('.af-form'), place: 'left', title: '그대로 적용하기',
+          return { key: 'apply-logo', els: [q('.af-form'), q('.af-form-actions')], scrollTo: q('.af-form'), place: 'left', title: '그대로 적용하기',
             html: '로고는 AI가 ‘적절’로 봐서 <b>현재 alt(“새솔문화센터”)가 그대로</b> 들어가 있어요. 맞다면 <b>[적용하기]</b>를 누르세요.<br><span class="muted small">현재 alt 그대로 적용하면 리포트에 ‘유지’로 기록돼요.</span>' };
         },
         report: () => {
-          if (tool.s.stage !== 'report') return { key: 'to-report', els: [q('[data-act=to-report]')], place: 'right', title: '리포트 단계로',
+          if (tool.s.stage !== 'report') return { key: 'to-report', els: [q('.af-form-actions [data-act=to-report]') || q('[data-act=to-report]')], place: 'left', title: '리포트 단계로',
             html: '모든 이미지에 적용했어요. <b>[검토 완료 · 리포트 단계로]</b>를 누르세요.' };
           return { key: 'generate', els: [q('[data-act=generate]')], place: 'bottom', title: '리포트 만들기',
             html: '<b>[리포트 생성]</b>을 누르면 적용한 결과로 리포트 초안이 만들어집니다.' };
@@ -478,7 +487,7 @@
       toggle.onclick = () => { const h = coach.toggle(); toggle.textContent = h ? '안내 보기' : '안내 숨기기'; logEvent('tutorial:coach_toggle', { hidden: h }); };
 
       tool = makeTool(document.getElementById('toolRoot'), 'tutorial', {
-        mode: 'tutorial', aiMode: 'preset', gateReport: false, concurrency: 2,
+        mode: 'tutorial', aiMode: 'preset', gateReport: false, concurrency: 2, fixedTarget: TUTORIAL_TARGET,
         onEvent: (type, data) => {
           if (type === 'collected') mark('collected');
           if (type === 'select' && data.key === BANNER) mark('select');
@@ -500,11 +509,12 @@
         <div class="card">
           <h3>할 일</h3>
           <ol class="flow">
-            <li><b>과제① 수집·판정·검토</b> — 아래 3개 주소를 AltFit에 넣고 수집한 뒤, <b>모든 이미지</b>마다 AI 판정을 참고해 넣을 alt를 정하고 <b>[적용하기]</b>를 누르세요. 다음 이미지로는 <b>[다음 →]</b>으로 넘어갑니다.</li>
+            <li><b>과제① 수집·판정·검토</b> — AltFit에서 <b>[수집·판정 시작]</b>을 누른 뒤, <b>모든 이미지</b>마다 AI 판정을 참고해 넣을 alt를 정하고 <b>[적용하기]</b>를 누르세요. 다음 이미지로는 <b>[다음 →]</b>으로 넘어갑니다.</li>
             <li>검토를 마치면 짧은 설문이 나옵니다.</li>
             <li><b>과제② 리포트</b> — 리포트를 생성해 내용을 확인하고 <b>[리포트 확인 완료]</b>를 누르세요.</li>
           </ol>
-          <div class="url-box multi"><pre id="urls">${MAIN_URLS.map(esc).join('\n')}</pre><button class="btn small" id="copyUrls">주소 복사</button></div>
+          <div class="target-box"><div class="target-site">점검 대상 · ${esc(MAIN_TARGET.site)} <span class="badge ai ok">고정</span></div>
+            <p class="muted small" style="margin:0">홈 · 프로그램 · 이용안내 3개 페이지가 점검 대상으로 정해져 있어요. 주소를 입력하거나 복사할 필요가 없습니다.</p></div>
           <ul class="plain small">
             <li>수집하면 AI가 이미지를 차례로 판정합니다. 판정이 끝난 이미지부터 검토할 수 있습니다.</li>
             <li>AI의 판정과 제안을 참고해 넣을 alt를 정하세요. 제안 문장은 원하는 대로 다듬어도 됩니다.</li>
@@ -513,22 +523,19 @@
         </div>
         ${footerNav('과제① 시작하기')}
       </div>`;
-      document.getElementById('copyUrls').onclick = (e) => copyText(MAIN_URLS.join('\n'), e.target);
       document.getElementById('nextBtn').onclick = next;
     },
 
     task1() {
       $app.innerHTML = `<div class="page wide">
-        <div class="taskbar"><div><b>과제① 수집·판정·검토</b> <span class="muted">이미지마다 alt를 정해 [적용하기] → [다음 →]. 모두 적용하면 [검토 완료 · 리포트 단계로]를 누르세요.</span></div>
-          <div class="url-inline"><span class="muted small">점검 주소</span><code>${MAIN_URLS.map((u) => esc(u.replace(SITE_BASE, '…/sites/'))).join('</code><code>')}</code><button class="btn small" id="copyUrls">주소 복사</button></div></div>
+        <div class="taskbar"><div><b>과제① 수집·판정·검토</b> <span class="muted">이미지마다 alt를 정해 [적용하기] → [다음 →]. 모두 적용하면 [검토 완료 · 리포트 단계로]를 누르세요.</span></div></div>
         <div id="toolRoot" class="tool-root"></div>
       </div>`;
-      document.getElementById('copyUrls').onclick = (e) => copyText(MAIN_URLS.join('\n'), e.target);
       // 과제①에서는 리포트 단계를 열지 않음 (이전에 리포트까지 간 상태가 저장돼 있어도 검토 단계로)
       const m = S.tools.main;
       if (m) { m.reportUnlocked = false; m.report = null; if (m.stage === 'report') m.stage = m.items?.length ? 'review' : 'input'; }
       makeTool(document.getElementById('toolRoot'), 'main', {
-        mode: 'main', aiMode: C.AI_MODE, gateReport: true, concurrency: C.AI_CONCURRENCY,
+        mode: 'main', aiMode: C.AI_MODE, gateReport: true, concurrency: C.AI_CONCURRENCY, fixedTarget: MAIN_TARGET,
         onEvent: (type) => { if (type === 'request_report') next(); }
       });
     },
@@ -598,7 +605,7 @@
 
     const main = S.tools.main || { items: [], pages: [] };
     const items = (main.items || []).map((it) => ({
-      key: it.key, page: main.pages[it.pageIdx]?.path, imgIndex: it.imgIndex, src: it.src.replace(SITE_BASE, ''),
+      key: it.key, page: main.pages[it.pageIdx]?.path, imgIndex: it.imgIndex, line: it.loc?.startLine || '', src: it.src.replace(SITE_BASE, ''),
       alt: it.altAttr === 'missing' ? null : it.alt, altAttr: it.altAttr, rule: it.rule.level, ruleMsg: it.rule.msg,
       aiVerdict: it.ai.verdict, aiRole: it.ai.role, aiSuggested: it.ai.suggested, aiReason: it.ai.reason, aiSource: it.ai.source, suggestSource: it.ai.suggestSource || '', aiLatencyMs: it.ai.latencyMs, aiError: it.ai.error || '',
       finalVerdict: it.review?.verdict, finalAlt: it.review?.alt, memo: it.review?.memo || '', action: it.review?.action,
@@ -703,6 +710,7 @@
         else if (it.type === 'multi') S.answers[it.id] = [it.options[0]];
         else if (it.type === 'matrix') it.rows.forEach((r) => { S.answers[r.id] = Math.ceil(it.scale / 2); });
         else if (it.type === 'tlx') it.rows.forEach((r) => { S.answers[r.id] = 50; });
+        else if ((it.type === 'longtext' || it.type === 'text') && it.required && !S.answers[it.id]) S.answers[it.id] = '(개발용 자동 입력)';
       }
       persistNow(); enterStep();
     };

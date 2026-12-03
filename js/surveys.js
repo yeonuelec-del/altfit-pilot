@@ -9,6 +9,10 @@ window.SURVEYS = {
       {
         title: 'A. 배경',
         items: [
+          { type: 'single', id: 'A0_age', q: '연령대를 선택해 주세요.', required: true,
+            options: ['19세 이하', '20~24세', '25~29세', '30~34세', '35~39세', '40세 이상', '응답하지 않음'] },
+          { type: 'single', id: 'A0_gender', q: '성별을 선택해 주세요.', required: true,
+            options: ['여성', '남성', '응답하지 않음'] },
           { type: 'single', id: 'A1', q: '현재 직무 또는 신분을 선택해 주세요.', required: true,
             options: ['웹 퍼블리셔·프론트엔드 개발자', '그 밖의 개발자', '웹 접근성 점검 담당자', '기획·UX·디자인', '학생', '기타'], other: '기타' },
           { type: 'single', id: 'A2', q: '웹페이지(HTML/CSS/JavaScript 등)를 직접 만들어 본 경험은 얼마나 됩니까?', required: true,
@@ -55,7 +59,7 @@ window.SURVEYS = {
               { id: 'P2_3', label: '(노력) 이 과제의 이미지들을 검토하는 데 많은 노력이 필요했다.' },
               { id: 'P2_4', label: '(효율) 이미지를 하나씩 직접 확인하는 방식보다 확인할 부분이 줄었다고 느꼈다.' }
             ] },
-          { type: 'longtext', id: 'P2_5', q: '(서술) AI 판정을 그대로 따르거나 다르게 판정한 가장 큰 이유, 그리고 좋았던 점·개선할 점을 짧게 적어 주세요. (선택 응답, 한두 줄이면 충분합니다)' }
+          { type: 'longtext', id: 'P2_5', required: true, q: '(서술) AI 제안을 그대로 쓰거나 고쳐 쓴 가장 큰 이유, 그리고 좋았던 점·개선할 점을 적어 주세요. (한두 줄이면 충분합니다)' }
         ]
       }
     ]
@@ -138,7 +142,6 @@ window.SURVEYS = {
         title: '4-4. 자유 서술',
         items: [
           { type: 'longtext', id: 'F1', q: '이 도구에서 가장 도움이 된 점과 가장 불편했거나 고치고 싶은 점은 무엇이었나요? 그 이유도 함께 적어 주세요.' },
-          { type: 'longtext', id: 'F2', q: '사용해 본 기존 점검 도구(예: OpenWAX, WATCH, WAVE, axe, Lighthouse)나 엑셀 기록 방식과 비교했을 때, 이 도구가 더 나았던 점과 부족했던 점은 무엇이었나요? (사용 경험이 없다면 비워 두세요)' },
           { type: 'longtext', id: 'F3', q: '(파일럿 의견) 진행 중 이해하기 어려웠던 안내, 오류, 너무 길거나 짧았던 부분이 있었다면 적어 주세요.' }
         ]
       }

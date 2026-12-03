@@ -47,6 +47,41 @@
     return cv.toDataURL('image/png').split(',')[1];
   }
 
+  // ---------- 코드 위치 · 수정 전후(diff) 표시 ----------
+  const ALT_RE = /(\salt\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))/i;
+  // 코드 한 줄을 이스케이프하면서 <img>의 alt 부분만 <mark>로 강조
+  function markAlt(raw) {
+    const s = String(raw ?? '');
+    const at = s.search(/<img\b/i);
+    if (at < 0) return esc(s);
+    const head = s.slice(0, at), tail = s.slice(at);
+    const parts = tail.split(ALT_RE);
+    if (parts.length < 3) return esc(head) + esc(tail);
+    return esc(head) + esc(parts[0]) + `<mark class="alt">${esc(parts[1])}</mark>` + esc(parts.slice(2).join(''));
+  }
+  // 원래 태그의 alt만 새 값으로 바꾼 태그 (alt가 없으면 src 뒤에 추가)
+  function fixedTag(tag, alt) {
+    const a = ` alt="${String(alt ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
+    if (ALT_RE.test(tag)) return tag.replace(ALT_RE, a);
+    const withSrc = tag.replace(/(<img\b[^>]*?\ssrc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))/i, `$1${a}`);
+    return withSrc !== tag ? withSrc : tag.replace(/^<img\b/i, `<img${a}`);
+  }
+  function codeHtml(loc) {
+    if (!loc) return '';
+    const rows = loc.snippet.map((r) => {
+      const hit = r.n >= loc.startLine && r.n <= loc.endLine;
+      return `<div class="cl ${hit ? 'hit' : ''}"><span class="ln">${r.n}</span><span class="lc">${hit ? markAlt(r.text) : esc(r.text)}</span></div>`;
+    }).join('');
+    return `<div class="code">${rows}</div>`;
+  }
+  function diffHtml(loc, newAlt, final) {
+    if (!loc) return '';
+    const before = loc.tag;
+    if (final === '적합') return `<div class="diff"><div class="dl same"><span class="sg"></span><span class="dc">${markAlt(before)}</span></div></div>`;
+    return `<div class="diff"><div class="dl del"><span class="sg">−</span><span class="dc">${markAlt(before)}</span></div>
+      <div class="dl add"><span class="sg">+</span><span class="dc">${markAlt(fixedTag(before, newAlt))}</span></div></div>`;
+  }
+
   // 텍스트 노드 사이에 공백을 넣어 이어 붙임 (메뉴 글자가 붙어 나오는 것 방지)
   function textOf(el) {
     if (!el) return '';
@@ -121,10 +156,30 @@
 
     renderInput(body) {
       const busy = this.s.collecting;
+      // 파일럿: 점검 대상이 고정된 경우 주소 입력 대신 대상 목록만 보여 줌
+      if (this.o.fixedTarget) {
+        const t = this.o.fixedTarget;
+        if (!this.s.urlsText) this.s.urlsText = t.pages.map((p) => p.url).join('\n');
+        body.innerHTML = `
+          <div class="af-input">
+            <h3>점검 대상</h3>
+            <p class="muted">${esc(t.note)}</p>
+            <div class="target-box">
+              <div class="target-site">${esc(t.site)} <span class="badge ai ok">고정</span></div>
+              <ol class="target-pages">${t.pages.map((p) => `<li><b>${esc(p.name)}</b><code>${esc(p.url.replace(/^.*\/sites\//, '…/sites/'))}</code></li>`).join('')}</ol>
+            </div>
+            <div class="af-err" data-region="err">${esc(this.s.inputError || '')}</div>
+            <div class="af-row-end">
+              <button class="btn primary lg" data-guide="collect" data-act="collect" ${busy ? 'disabled' : ''}>${busy ? '<span class="spin"></span> 수집 중…' : '수집·판정 시작'}</button>
+            </div>
+            ${this.s.items.length ? `<p class="muted small">이미 수집한 결과가 있습니다. 다시 수집하면 기존 검토 내용이 사라집니다.</p>` : ''}
+          </div>`;
+        return;
+      }
       body.innerHTML = `
         <div class="af-input">
           <h3>점검할 페이지 주소</h3>
-          <p class="muted">한 줄에 하나씩 입력하세요. 입력한 페이지의 이미지와 현재 대체 텍스트(alt)를 한 번에 모은 뒤, 규칙 점검과 AI 판정을 진행합니다.</p>
+          <p class="muted">한 줄에 하나씩 입력하세요. 입력한 페이지의 이미지와 현재 대체 텍스트(alt)를 한 번에 모은 뒤, AI 판정을 진행합니다.</p>
           <textarea data-guide="urls" data-field="urls" rows="5" spellcheck="false" placeholder="https://example.com/page1.html&#10;https://example.com/page2.html" ${busy ? 'disabled' : ''}>${esc(this.s.urlsText)}</textarea>
           <div class="af-err" data-region="err">${esc(this.s.inputError || '')}</div>
           <div class="af-row-end">
@@ -159,10 +214,11 @@
       if (!el) return;
       const prevScroll = el.querySelector('.af-cards')?.scrollTop || 0;
       const c = this.counts();
-      const chips = [
-        ['all', `전체 ${c.all}`], ['unconfirmed', `미적용 ${c.unconfirmed}`],
-        ['부적절', `AI 부적절 ${c['부적절']}`], ['확인 필요', `AI 확인 필요 ${c['확인 필요']}`], ['적절', `AI 적절 ${c['적절']}`]
-      ];
+      // 필터 칩: 위 줄은 진행 상태, 아래 줄은 AI 판정
+      const chipRow = (label, list) => `<div class="chip-row"><span class="chip-lbl">${label}</span><div class="chips">${list.map(([k, t]) =>
+        `<button class="chip ${this.s.filter === k ? 'on' : ''} ${VCLASS[k] || ''}" data-act="filter" data-f="${k}">${t}</button>`).join('')}</div></div>`;
+      const chipsHtml = chipRow('보기', [['all', `전체 ${c.all}`], ['unconfirmed', `미확정 ${c.unconfirmed}`]])
+        + chipRow('AI 판정', [['부적절', `부적절 ${c['부적절']}`], ['확인 필요', `확인 필요 ${c['확인 필요']}`], ['적절', `적절 ${c['적절']}`]]);
       const okPending = this.s.items.filter((i) => !i.review?.confirmed && i.ai.status === 'done' && i.ai.verdict === '적절').length;
       const judging = this.s.items.filter((i) => i.ai.status !== 'done').length;
       const groups = this.s.pages.map((p, pi) => {
@@ -174,15 +230,15 @@
       }).join('');
       el.innerHTML = `
         <div class="af-list-head">
-          <div class="af-progress"><b>적용 ${c.confirmed}</b> / ${c.all} ${judging ? `<span class="muted">· AI 판정 중 ${judging}개</span>` : ''}
+          <div class="af-progress"><b>확정 ${c.confirmed}</b> / ${c.all} ${judging ? `<span class="muted">· AI 판정 중 ${judging}개</span>` : ''}
             <div class="bar"><i style="width:${c.all ? (c.confirmed / c.all) * 100 : 0}%"></i></div></div>
-          <div class="chips">${chips.map(([k, t]) => `<button class="chip ${this.s.filter === k ? 'on' : ''} ${VCLASS[k] || ''}" data-act="filter" data-f="${k}">${t}</button>`).join('')}</div>
+          ${chipsHtml}
           ${okPending ? `<button class="btn small ghost" data-act="bulk" data-guide="bulk">AI ‘적절’ ${okPending}개 현재 alt 그대로 일괄 적용</button>` : ''}
         </div>
         <div class="af-cards">${groups || '<p class="muted pad">조건에 맞는 이미지가 없습니다.</p>'}</div>
         <div class="af-list-foot">
-          <button class="btn primary block" data-act="to-report" data-guide="to-report" ${this.allConfirmed() ? '' : 'disabled'}>
-            ${this.allConfirmed() ? '검토 완료 · 리포트 단계로 →' : `모든 이미지에 적용하면 리포트로 넘어갈 수 있어요 (${c.unconfirmed}개 남음)`}</button>
+          <button class="btn ghost block" data-act="to-report" ${this.allConfirmed() ? '' : 'disabled'}>
+            ${this.allConfirmed() ? '✓ 모두 확정 · 리포트 단계로 →' : `모든 이미지를 확정하면 리포트로 넘어갈 수 있어요 (${c.unconfirmed}개 남음)`}</button>
         </div>`;
       // 스크롤 위치 유지 + 선택한 카드가 보이도록 (목록 안에서만 스크롤)
       const box = el.querySelector('.af-cards');
@@ -207,7 +263,7 @@
         <span class="num">${this.numOf(it)}</span>
         <span class="thumb"><img src="${esc(it.src)}" alt=""></span>
         <span class="meta"><span class="alt">${altTxt}</span>
-          <span class="tags">${badge}<span class="rule ${it.rule.level}" title="규칙 점검: ${esc(it.rule.msg)}">규칙 ${RULE_LABEL[it.rule.level]}</span></span></span>
+          <span class="tags">${badge}</span></span>
         ${it.review?.confirmed ? '<span class="check" aria-label="적용됨">✓</span>' : ''}
       </button>`;
     }
@@ -280,7 +336,7 @@
         <div class="af-imgbox"><img src="${esc(it.src)}" alt=""></div>
         <div class="af-facts">
           <div><span class="lbl">현재 alt</span> ${altHtml}</div>
-          <div><span class="lbl">규칙 점검</span> <span class="rule ${it.rule.level}">${RULE_LABEL[it.rule.level]}</span> ${esc(it.rule.msg)}</div>
+          ${it.loc ? `<details class="code-box" open><summary><span class="lbl">코드 위치</span> <code>${esc(it.loc.file)}</code> <b>${it.loc.startLine}행</b></summary>${codeHtml(it.loc)}</details>` : ''}
           ${ctxRows.length ? `<details class="ctx" open><summary>주변 문맥</summary><dl>${ctxRows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>` : ''}
         </div>
         ${aiHtml}
@@ -313,7 +369,8 @@
         ? '<span class="badge keep">유지</span> 현재 alt를 그대로 두는 것으로 리포트에 기록돼요.'
         : `<span class="badge fix">수정</span> ${empty ? '<code>alt=""</code>(장식 이미지)로 고치도록' : '이 문장으로 고치도록'} 리포트에 기록돼요.`;
       const warn = dec.action === 'override' ? '<div class="pv-note">AI 판정과 다른 결정이에요. 이유를 메모에 남기면 리포트 근거로 표시돼요.</div>' : '';
-      return `${what}${warn}`;
+      const loc = it.loc ? `<div class="pv-loc">${esc(it.loc.file)} · ${it.loc.startLine}행 ${dec.final === '적합' ? '(변경 없음)' : '수정 전 → 수정 후'}</div>` : '';
+      return `${what}${warn}${loc}${diffHtml(it.loc, d.fix, dec.final)}`;
     }
 
     actionsHtml(it, d) {
@@ -323,7 +380,10 @@
       return `${status}
         <span class="grow"></span>
         <button class="btn ${applied ? 'ghost' : 'primary'}" data-act="apply" data-guide="apply" ${applied ? 'disabled' : ''}>${changedAfter ? '다시 적용하기' : applied ? '적용함' : '적용하기'}</button>
-        <button class="btn ${applied ? 'primary' : 'ghost'}" data-act="next" data-guide="next">다음 →</button>`;
+        ${this.allConfirmed() && applied
+          // 모두 적용했으면 [다음] 자리를 리포트로 가는 버튼으로 (다른 색으로 구분)
+          ? '<button class="btn finish" data-act="to-report" data-guide="to-report">검토 완료 · 리포트 단계로 →</button>'
+          : `<button class="btn ${applied ? 'primary' : 'ghost'}" data-act="next" data-guide="next">다음 →</button>`}`;
     }
 
     refreshFormBits(it) {
@@ -364,12 +424,31 @@
         return `<button class="bw-tab ${i === pi ? 'on' : ''}" data-act="viewpage" data-p="${i}">${esc(pg.title.split(' - ').pop())}<span class="${left ? '' : 'done'}">${left ? left : '✓'}</span></button>`;
       }).join('');
       if (this.frameEl.dataset.page !== String(pi)) {
+        const prev = this.frameEl.dataset.page;
         this.frameEl.dataset.page = String(pi);
         this.frameReady = false;
-        el.classList.add('loading');
+        this.showPageLoading(el, prev === undefined ? null : Number(prev), pi);
         this.frameEl.src = p.url;
       } else this.decorateFrame(true);
       this.fitFrame();
+    }
+
+    // 다른 웹페이지로 넘어가는 느낌의 짧은 로딩. 직전 페이지를 다 적용하고 [다음 →]으로 왔으면 완료 문구도 함께
+    showPageLoading(el, prevPi, pi) {
+      const name = (i) => esc(this.s.pages[i].title.split(' - ').pop());
+      const prevDone = prevPi !== null && this.navVia === 'next' && this.s.pages[prevPi]
+        && this.s.items.filter((x) => x.pageIdx === prevPi).every((x) => x.review?.confirmed);
+      const first = prevPi === null;
+      const load = el.querySelector('.bw-loading');
+      if (load) load.innerHTML = `<div class="bw-progress"></div>
+        <div class="bw-load-card">${prevDone ? `<div class="bw-done">✓ ${name(prevPi)} 점검 완료</div>` : ''}
+          <div><span class="spin"></span> ${name(pi)} 페이지 불러오는 중…</div></div>`;
+      el.classList.remove('loaded-bar');
+      el.classList.add('loading');
+      this.loadMinUntil = Date.now() + (first ? 300 : prevDone ? 1200 : 650);
+      el.style.setProperty('--load-ms', `${first ? 300 : prevDone ? 1200 : 650}ms`);
+      if (!first) this.emit('page_transition', { from: this.s.pages[prevPi]?.path, to: this.s.pages[pi].path, completed: !!prevDone, via: this.navVia || 'other' });
+      this.navVia = null;
     }
 
     // 1100px 데스크톱 화면을 패널 폭에 맞춰 축소해서 보여 줌
@@ -385,7 +464,13 @@
 
     onFrameLoad() {
       const el = this.root.querySelector('[data-region=page]');
-      if (el) el.classList.remove('loading');
+      // 형식적인 페이지 전환 로딩: 최소 표시 시간을 채운 뒤 걷어냄
+      if (el) {
+        const wait = Math.max(0, (this.loadMinUntil || 0) - Date.now());
+        clearTimeout(this.loadT);
+        this.loadT = setTimeout(() => el.classList.remove('loading', 'loaded-bar'), wait);
+        if (wait) setTimeout(() => el.classList.add('loaded-bar'), Math.max(0, wait - 180));
+      }
       let doc;
       try { doc = this.frameEl.contentDocument; } catch { return; }
       if (!doc || !doc.body) return;
@@ -613,7 +698,9 @@
       const rest = this.s.items.slice(idx + 1).concat(this.s.items.slice(0, Math.max(0, idx)));
       const next = rest.find((i) => !i.review?.confirmed && this.passFilter(i)) || rest.find((i) => !i.review?.confirmed) || rest[0];
       this.emit('next', { from: it?.key, applied: !!it?.review?.confirmed });
+      this.navVia = 'next';
       if (next) this.select(next.id, 'next');
+      this.navVia = null;
     }
 
     bulkApprove() {
@@ -672,6 +759,21 @@
           const folder = parts.pop() || '';
           const pageIdx = pages.length;
           pages.push({ url, path: u.pathname.replace(/^.*\/sites\//, '/'), title: doc.title || file });
+          // 소스 코드에서 <img> 태그 위치(줄 번호) 찾기: 문서의 이미지 순서와 소스의 <img> 등장 순서가 같음
+          const srcLines = html.split(/\r?\n/);
+          const tags = [];
+          for (const m of html.matchAll(/<img\b[^>]*>/gi)) tags.push({ tag: m[0], index: m.index });
+          const lineAt = (i) => html.slice(0, i).split('\n').length;
+          const locOf = (idx) => {
+            const t = tags[idx];
+            if (!t) return null;
+            const startLine = lineAt(t.index);
+            const endLine = startLine + (t.tag.match(/\n/g) || []).length;
+            const from = Math.max(1, startLine - 2), to = Math.min(srcLines.length, endLine + 2);
+            const snippet = [];
+            for (let n = from; n <= to; n++) snippet.push({ n, text: srcLines[n - 1] });
+            return { file, startLine, endLine, tag: t.tag.replace(/\s*\n\s*/g, ' '), snippet };
+          };
           [...doc.images].forEach((img, idx) => {
             const altAttr = img.hasAttribute('alt') ? (img.getAttribute('alt').trim() === '' ? 'empty' : 'present') : 'missing';
             const link = img.closest('a'); const btn = img.closest('button');
@@ -687,6 +789,7 @@
                 heading: textOf(img.closest('section')?.querySelector('h1,h2,h3')) || '',
                 nearbyText: textOf(sec).slice(0, 240)
               },
+              loc: locOf(idx),
               ai: { status: 'queued' }, review: null
             };
             it.rule = ruleCheck(it);
@@ -831,6 +934,20 @@
       return { rows, sum };
     }
 
+    // 고칠 사람을 위한 요약: 파일별로 고쳐야 할 줄 번호
+    fixListHtml(rows) {
+      const byFile = new Map();
+      rows.filter((r) => r.verdict === '부적합' && r.it.loc).forEach((r) => {
+        const f = r.it.loc.file;
+        if (!byFile.has(f)) byFile.set(f, []);
+        byFile.get(f).push({ line: r.it.loc.startLine, no: r.no });
+      });
+      if (!byFile.size) return '<div class="rp-todo"><b>고쳐야 할 곳</b> 없음 — 모든 이미지의 대체 텍스트가 적합합니다.</div>';
+      const items = [...byFile].map(([f, ls]) => `<li><code>${esc(f)}</code> ${ls.sort((a, b) => a.line - b.line).map((l) => `<b>${l.line}</b>`).join(' · ')}행 <span class="muted">(${ls.length}건)</span></li>`).join('');
+      const total = [...byFile.values()].reduce((n, ls) => n + ls.length, 0);
+      return `<div class="rp-todo"><b>고쳐야 할 곳 ${total}건</b> <span class="muted">— 각 파일에서 아래 줄의 &lt;img&gt; alt를 상세 결과의 수정안대로 바꾸면 됩니다.</span><ul>${items}</ul></div>`;
+    }
+
     // 근거: 검토자가 AI와 다르게 판정했다면 AI 근거 대신 검토자 메모를 앞세움
     reasonHtml(r) {
       const memo = r.memo ? `<div class="rp-memo">검토자 의견: ${esc(r.memo)}</div>` : '';
@@ -853,11 +970,13 @@
         <table class="rp-table"><thead><tr><th>No.</th><th>위치</th><th>현재 alt</th><th>판정</th><th>근거</th><th>수정 제안</th></tr></thead><tbody>
         ${rs.map((r) => `<tr>
           <td>${r.no}</td>
-          <td class="rp-loc"><img src="${esc(r.it.src)}" alt=""><div>페이지 내 ${r.it.imgIndex + 1}번째 이미지${r.it.context.heading ? `<br><span>‘${esc(r.it.context.heading)}’ 영역</span>` : ''}${r.it.context.inLink ? '<br><span>링크 이미지</span>' : r.it.context.inButton ? '<br><span>버튼 이미지</span>' : ''}</div></td>
-          <td>${altCell(r.it)}<div class="rp-rule">규칙 점검: ${esc(r.it.rule.msg)}</div></td>
+          <td class="rp-loc"><img src="${esc(r.it.src)}" alt="">${r.it.loc ? `<div class="rp-line">${esc(r.it.loc.file)} · <b>${r.it.loc.startLine}행</b></div>` : ''}<div>페이지 내 ${r.it.imgIndex + 1}번째 이미지${r.it.context.heading ? `<br><span>‘${esc(r.it.context.heading)}’ 영역</span>` : ''}${r.it.context.inLink ? '<br><span>링크 이미지</span>' : r.it.context.inButton ? '<br><span>버튼 이미지</span>' : ''}</div></td>
+          <td>${altCell(r.it)}</td>
           <td><span class="badge ${VCLASS[r.verdict]}">${esc(r.verdict)}</span><div class="rp-rule" style="white-space:nowrap">AI: ${esc(r.it.ai.verdict)}</div></td>
           <td>${this.reasonHtml(r)}</td>
-          <td>${r.verdict === '적합' ? '<span class="muted">현재 alt 유지</span>' : `<code>&lt;img alt="${esc(r.finalAlt)}"&gt;</code>`}</td>
+          <td class="rp-fix">${r.verdict === '적합' ? '<span class="muted">현재 alt 유지</span>'
+            : r.it.loc ? `<div class="rp-fixline">✎ <b>${esc(r.it.loc.file)} ${r.it.loc.startLine}행</b>을 아래처럼 고치세요</div><div class="rp-diff"><div class="del"><span>−</span><span class="dc">${markAlt(r.it.loc.tag)}</span></div><div class="add"><span>+</span><span class="dc">${markAlt(fixedTag(r.it.loc.tag, r.finalAlt))}</span></div></div>`
+            : `<code>alt="${esc(r.finalAlt)}"</code>`}</td>
         </tr>`).join('')}
         </tbody></table>`;
       }).join('');
@@ -871,9 +990,10 @@
           <div class="tile bad"><span>부적합 (수정 필요)</span><b>${sum.bad}</b></div>
           <div class="tile"><span>준수율</span><b>${sum.rate}%</b></div>
         </div>
+        ${this.fixListHtml(rows)}
         <h4>상세 결과</h4>
         ${pages}
-        <p class="rp-foot">이 리포트는 AltFit이 규칙 점검과 AI 판정을 바탕으로 만들고, 검토자가 최종 판정(적합/부적합)을 확정한 내용입니다.</p>
+        <p class="rp-foot">이 리포트는 AltFit의 AI 판정을 바탕으로 만들고, 검토자가 최종 판정(적합/부적합)을 확정한 내용입니다.</p>
       </div>`;
     }
 
@@ -893,7 +1013,7 @@
           <div class="grow"></div>
           <button class="btn small ghost" data-act="export-html" data-guide="export">HTML로 내보내기</button>
           <button class="btn small ghost" data-act="export-csv">엑셀(CSV)로 내보내기</button>
-          ${this.o.mode === 'main' ? '<button class="btn small primary" data-act="report-done" data-guide="report-done">리포트 확인 완료</button>' : ''}
+          ${this.o.mode === 'main' ? '<button class="btn small finish" data-act="report-done" data-guide="report-done">리포트 확인 완료</button>' : ''}
         </div>
         ${this.reportHtml(false)}
       </div>`;
@@ -909,7 +1029,7 @@
 
     exportHtml() {
       const css = document.getElementById('report-css')?.textContent || '';
-      const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>대체 텍스트 점검 리포트</title><style>${css}</style></head><body style="margin:24px">${this.reportHtml(true)}</body></html>`;
+      const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>대체 텍스트 점검 리포트</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap"><style>${css}</style></head><body style="margin:24px">${this.reportHtml(true)}</body></html>`;
       this.download('AltFit_대체텍스트_점검리포트.html', html, 'text/html;charset=utf-8');
       this.emit('export', { format: 'html' });
     }
@@ -917,10 +1037,11 @@
     exportCsv() {
       const { rows } = this.reportData();
       const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const head = ['No', '검사 항목', '페이지', '페이지 URL', '이미지 순서', '이미지 URL', '현재 alt', '규칙 점검', '최종 판정', 'AI 판정', '근거', '수정 제안 alt'];
-      const lines = rows.map((r) => [r.no, `${KWCAG.id} ${KWCAG.name}`, r.page.title, r.page.url, r.it.imgIndex + 1, r.it.src,
-        r.it.altAttr === 'missing' ? '(alt 없음)' : r.it.alt, r.it.rule.msg, r.verdict, r.it.ai.verdict, this.reasonText(r),
-        r.verdict === '적합' ? '(현재 alt 유지)' : r.finalAlt].map(q).join(','));
+      const head = ['No', '검사 항목', '페이지', '파일', '행', '이미지 URL', '현재 alt', '최종 판정', 'AI 판정', '근거', '수정 제안 alt', '수정 전 코드', '수정 후 코드'];
+      const lines = rows.map((r) => [r.no, `${KWCAG.id} ${KWCAG.name}`, r.page.title, r.it.loc?.file || '', r.it.loc?.startLine || '', r.it.src,
+        r.it.altAttr === 'missing' ? '(alt 없음)' : r.it.alt, r.verdict, r.it.ai.verdict, this.reasonText(r),
+        r.verdict === '적합' ? '(현재 alt 유지)' : r.finalAlt,
+        r.it.loc?.tag || '', r.verdict === '적합' ? '' : (r.it.loc ? fixedTag(r.it.loc.tag, r.finalAlt) : '')].map(q).join(','));
       this.download('AltFit_대체텍스트_점검결과.csv', '﻿' + [head.map(q).join(','), ...lines].join('\r\n'), 'text/csv;charset=utf-8');
       this.emit('export', { format: 'csv' });
     }

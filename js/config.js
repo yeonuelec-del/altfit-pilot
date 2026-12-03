@@ -18,5 +18,5 @@ window.PILOT_CONFIG = {
   // 동시에 보낼 판정 요청 수
   AI_CONCURRENCY: 3,
 
-  VERSION: 'altfit-pilot-1.5'
+  VERSION: 'altfit-pilot-1.6'
 };
